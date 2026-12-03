@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <a href="/knowledge">Manage knowledge</a>
+{% if user.role == 'branch_admin' %}<a href="/pending">Pending questions</a>{% endif %}
 <h1>{% if user.role == 'head_office' %}Clinic branches{% else %}My branch{% endif %}</h1>
 {% for branch in branches %}<section><h2>{{ branch.name }}</h2><p>{{ branch.phone }}</p>
 <a href="/chat/{{ branch.chat_token }}">Patient chat link</a></section>

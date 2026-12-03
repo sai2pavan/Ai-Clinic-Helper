@@ -1,4 +1,5 @@
 import textwrap
+from contextlib import nullcontext
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
@@ -18,7 +19,7 @@ def editable(db, item_id, branch_id):
     return row
 
 
-def save_knowledge(branch_id, title, body, item_id=None):
+def save_knowledge(branch_id, title, body, item_id=None, *, connection=None):
     title, body = title.strip(), body.strip()
     if not title or not body or len(title) > 200 or len(body) > 60000:
         raise HTTPException(422, "Enter a title (up to 200 characters) and text (up to 60,000).")
@@ -29,7 +30,7 @@ def save_knowledge(branch_id, title, body, item_id=None):
     chunks = [f"{title}\n{part}" for part in textwrap.wrap(body, width=1000)]
     vectors = [embed(chunk) for chunk in chunks]
     # Replace the source and its search vectors in a single transaction.
-    with connect() as db:
+    with (nullcontext(connection) if connection is not None else connect()) as db:
         if item_id is None:
             item_id = db.execute("INSERT INTO knowledge (branch_id,scope,title,body) VALUES (%s,%s,%s,%s) RETURNING id",
                                  (branch_id, scope, title, body)).fetchone()["id"]

@@ -72,6 +72,12 @@ CREATE TABLE IF NOT EXISTS pending_questions (
     FOREIGN KEY (message_id, branch_id) REFERENCES messages(id, branch_id)
 );
 
+-- Also upgrade databases initialized before the Pending reply flow.
+ALTER TABLE pending_questions
+    ADD COLUMN IF NOT EXISTS delivery_key uuid NOT NULL DEFAULT gen_random_uuid(),
+    ADD COLUMN IF NOT EXISTS email_id text,
+    ADD COLUMN IF NOT EXISTS added_to_knowledge boolean NOT NULL DEFAULT false;
+
 -- Reserved for Stage 2.
 CREATE TABLE IF NOT EXISTS lessons (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

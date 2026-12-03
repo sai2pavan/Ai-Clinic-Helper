@@ -37,7 +37,7 @@ The configured answer model is `gemini-3.5-flash-lite`. The embedding model is `
 | knowledge_chunks | id, knowledge_id, branch_id, scope, content, embedding vector(768) |
 | patients | id, branch_id, name, email |
 | messages | id, branch_id, patient_id, question, answer, language, is_urgent, status, rating, created_at |
-| pending_questions | id, branch_id, message_id, reply, emailed_at, created_at |
+| pending_questions | id, branch_id, message_id, reply, emailed_at, created_at, delivery_key, email_id, added_to_knowledge |
 | lessons | id, branch_id, message_id, correction, embedding vector(768), active |
 
 A null branch_id identifies a head-office user or common knowledge (including its chunks). Composite foreign keys keep child records attached to the correct branch. The rating column and lessons table reserve storage for Stage 2.

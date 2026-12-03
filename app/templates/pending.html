@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/">Dashboard</a><h1>Pending questions</h1>
+{% for row in rows if not row.emailed_at %}
+<section><h2>{{ row.question }}</h2><p>{{ row.email }} · {{ row.created_at }}</p>
+<form action="/pending/{{ row.id }}/reply" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Reply<textarea name="answer" required maxlength="5000" {% if row.reply %}readonly{% endif %}>{{ row.reply or '' }}</textarea></label>
+<button>{{ 'Retry email' if row.reply else 'Email reply' }}</button></form></section>
+{% else %}<p>No questions waiting.</p>{% endfor %}
+<h2>Replied</h2>
+{% for row in rows if row.emailed_at %}
+<section><strong>{{ row.question }}</strong><p>{{ row.reply }}</p>
+{% if row.added_to_knowledge %}Saved to branch knowledge{% else %}
+<form action="/pending/{{ row.id }}/knowledge" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<button>Add this answer to the knowledge</button></form>{% endif %}</section>
+{% else %}<p>No replies yet.</p>{% endfor %}
+{% endblock %}
