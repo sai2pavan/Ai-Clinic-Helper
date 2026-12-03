@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+jinja2
+python-multipart
+itsdangerous
+argon2-cffi
+psycopg[binary]>=3.2,<4
+python-dotenv
+httpx
+pypdf
+openpyxl
+pytest
