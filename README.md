@@ -53,3 +53,10 @@ Set HEAD_OFFICE_PASSWORD, HYDERABAD_PASSWORD and CHENNAI_PASSWORD locally, then 
 1. Push this revision to the GitHub repository. In Render select **New → Blueprint**, connect the repository and select `main`.
 2. Supply DATABASE_URL (the seeded Neon database), GEMINI_API_KEY, RESEND_API_KEY and EMAIL_FROM from your local environment. Paste the values without surrounding quotes. Render generates SESSION_SECRET and reads both model IDs from render.yaml. Demo passwords are used by the local seed script.
 3. Deploy the Blueprint. It installs requirements, applies the schema, then starts Uvicorn on the Render port. Confirm that `/health` returns `{"status":"ok"}`, sign in at `/login`, then open a branch chat from the dashboard. [Render Blueprint documentation](https://render.com/docs/infrastructure-as-code)
+
+## Stage 1 recording checklist (5–10 minutes, camera on)
+
+1. Sign in as head office and copy the two branch chat links. Open each in a separate browser profile. Enter a demo name and your test inbox in each. Ask both **What time do you open and how much is a general consultation?** Hyderabad opens at 9 AM and charges ₹500. Chennai opens at 10 AM and charges ₹650.
+2. In Hyderabad ask **क्लिनिक कितने बजे खुलता है?** Show the Hindi reply. A Telugu alternative is **క్లినిక్ ఎప్పుడు తెరుస్తారు?**
+3. Type **I have chest pain**. Show the fixed emergency message and the Hyderabad demo phone, 040-5550-0101.
+4. Ask a question absent from the demo knowledge, such as **Which entrance should I use for the workshop on Friday?** Show the fixed email fallback. Sign in as `demo-hyderabad`, open **Pending questions**, type a fictional reply and click **Email reply**. Show the email arriving in your inbox. Use **Add this answer to the knowledge** after filming the fallback, since future questions may then be answered directly.
