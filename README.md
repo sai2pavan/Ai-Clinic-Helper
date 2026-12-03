@@ -41,3 +41,15 @@ The configured answer model is `gemini-3.5-flash-lite`. The embedding model is `
 | lessons | id, branch_id, message_id, correction, embedding vector(768), active |
 
 A null branch_id identifies a head-office user or common knowledge (including its chunks). Composite foreign keys keep child records attached to the correct branch. The rating column and lessons table reserve storage for Stage 2.
+
+## Tests and demo setup
+
+Set TEST_DATABASE_URL to a separate PostgreSQL database with pgvector available. Run `python -m pytest -q` in the project virtual environment. Lesson isolation is a Stage 2 placeholder.
+
+Set HEAD_OFFICE_PASSWORD, HYDERABAD_PASSWORD and CHENNAI_PASSWORD locally, then run `python -m scripts.seed_demo`. Staff usernames are `head-office`, `demo-hyderabad` and `demo-chennai`. Re-running preserves existing logins and demo entries. Open the staff dashboard to get each branch's chat link.
+
+## Render deployment
+
+1. Push this revision to the GitHub repository. In Render select **New → Blueprint**, connect the repository and select `main`.
+2. Supply DATABASE_URL (the seeded Neon database), GEMINI_API_KEY, RESEND_API_KEY and EMAIL_FROM from your local environment. Paste the values without surrounding quotes. Render generates SESSION_SECRET and reads both model IDs from render.yaml. Demo passwords are used by the local seed script.
+3. Deploy the Blueprint. It installs requirements, applies the schema, then starts Uvicorn on the Render port. Confirm that `/health` returns `{"status":"ok"}`, sign in at `/login`, then open a branch chat from the dashboard. [Render Blueprint documentation](https://render.com/docs/infrastructure-as-code)
