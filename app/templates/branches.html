@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if user.role == 'head_office' %}Clinic branches{% else %}My branch{% endif %}</h1>
+{% for branch in branches %}<section><h2>{{ branch.name }}</h2><p>{{ branch.phone }}</p>
+<a href="/chat/{{ branch.chat_token }}">Patient chat link</a></section>
+{% else %}<p>No branches yet.</p>{% endfor %}
+{% if user.role == 'head_office' %}
+<h2>Create a branch</h2><form method="post" action="/branches">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Branch name<input name="name" required></label>
+<label>Branch phone<input name="phone" type="tel" required></label>
+<label>Admin username<input name="username" required></label>
+<label>Admin password (12 characters minimum)<input type="password" name="password" minlength="12" autocomplete="new-password" required></label>
+<button>Create branch</button></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+body { margin: 0; color: #163c40; background: #f6f8f6; font: 1rem/1.5 "Segoe UI", sans-serif; }
+header, main { max-width: 56rem; margin: auto; padding: 1.5rem; }
+header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #bdd0c9; }
+section { background: white; padding: 1rem; margin-bottom: 1rem; }
+label { display: grid; max-width: 28rem; gap: .25rem; margin: .75rem 0; }
+input, button { font: inherit; border: 1px solid #7f9b93; border-radius: .3rem; padding: .5rem .75rem; }
+button { background: #125957; color: white; cursor: pointer; }
+a { color: #125957; }

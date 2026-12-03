@@ -17,7 +17,11 @@ Set DATABASE_URL in .env to the connection string for a fresh Neon PostgreSQL da
 .\.venv\Scripts\python -m uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000/health. This endpoint checks the web process. The schema installer checks database connectivity and creates the vector extension.
+Set SESSION_SECRET to a random secret before starting the web process. Open http://127.0.0.1:8000/health to check the web process. The schema installer checks database connectivity and creates the vector extension.
+
+## Staff login
+
+Set HEAD_OFFICE_PASSWORD in .env and run `.\.venv\Scripts\python -m scripts.create_head_office` from PowerShell. Sign in at `/login` as `head-office`. Creating a branch assigns it a private admin login and a patient chat link. Running the bootstrap script again preserves the existing password.
 
 ## Models
 
