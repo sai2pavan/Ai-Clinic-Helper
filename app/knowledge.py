@@ -1,12 +1,13 @@
 import textwrap
 from contextlib import nullcontext
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse
 
 from app.ai import embed
 from app.auth import check_csrf, csrf_token, staff, templates
 from app.db import connect
+from app.uploads import extract
 
 router = APIRouter(prefix="/knowledge")
 
@@ -63,6 +64,14 @@ def save(request: Request, csrf: str = Form(), title: str = Form(), body: str = 
     user = staff(request)
     check_csrf(request, csrf)
     save_knowledge(user["branch_id"], title, body, item_id)
+    return RedirectResponse("/knowledge", 303)
+
+
+@router.post("/upload")
+def upload(request: Request, file: UploadFile, title: str = Form(), csrf: str = Form()):
+    user = staff(request)
+    check_csrf(request, csrf)
+    save_knowledge(user["branch_id"], title, extract(file))
     return RedirectResponse("/knowledge", 303)
 
 
