@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.branches import router
+from app.knowledge import router as knowledge_router
 from app.config import ROOT, required
 
 app = FastAPI(title="Apollo Clinics AI Helper")
@@ -12,6 +13,7 @@ app.add_middleware(SessionMiddleware, secret_key=required("SESSION_SECRET"),
                    https_only=bool(os.getenv("RENDER")), same_site="lax", max_age=28800)
 app.mount("/static", StaticFiles(directory=ROOT / "app" / "static"), name="static")
 app.include_router(router)
+app.include_router(knowledge_router)
 
 
 @app.get("/health")

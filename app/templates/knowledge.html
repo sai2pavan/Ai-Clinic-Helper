@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% macro editor(item) %}
+<form action="/knowledge/save" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% if item %}<input type="hidden" name="item_id" value="{{ item.id }}">{% endif %}
+<label>Title<input required maxlength="200" name="title" value="{{ item.title if item else '' }}"></label>
+<label>Clinic information<textarea required maxlength="60000" rows="5" name="body">{{ item.body if item else '' }}</textarea></label>
+<button>Save knowledge</button></form>
+{% endmacro %}
+{% block content %}
+<a href="/">Dashboard</a><h1>{{ 'Common' if user.role == 'head_office' else 'Branch' }} knowledge</h1>
+<h2>Add information</h2>{{ editor(none) }}
+{% for item in items %}<section><h2>{{ item.title }}</h2>{{ editor(item) }}
+<form action="/knowledge/{{ item.id }}/delete" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Delete</button></form>
+</section>{% endfor %}
+{% endblock %}
