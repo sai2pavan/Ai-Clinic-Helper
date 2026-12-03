@@ -9,7 +9,7 @@ def gemini(setting, method, payload):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:{method}"
     try:
         response = httpx.post(url, headers={"x-goog-api-key": required("GEMINI_API_KEY")},
-                              json=payload, timeout=30)
+                              json=payload, timeout=90)
         response.raise_for_status()
     except httpx.HTTPError as exc:
         raise HTTPException(503, "Gemini is unavailable. Please try again shortly.") from exc

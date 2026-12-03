@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ branch.name }} patient chat</h1>
+{% if patient %}
+{% for message in messages %}<section><strong>{{ message.question }}</strong><p>{{ message.answer }}</p></section>{% endfor %}
+<form method="post" action="/chat/{{ token }}/ask"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Your question · आपका सवाल · మీ ప్రశ్న<textarea name="question" required maxlength="2000"></textarea></label><button>Send</button></form>
+<script src="/static/chat.js" defer></script>
+{% else %}
+<form method="post" action="/chat/{{ token }}/start"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Name<input autocomplete="name" name="name" required maxlength="120"></label>
+<label>Email for clinic replies<input autocomplete="email" type="email" name="email" required maxlength="254"></label>
+<button>Start chat</button></form>{% endif %}
+{% endblock %}

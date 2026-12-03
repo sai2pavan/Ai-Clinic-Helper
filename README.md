@@ -25,7 +25,7 @@ Set HEAD_OFFICE_PASSWORD in .env and run `.\.venv\Scripts\python -m scripts.crea
 
 ## Models
 
-The configured answer model is `gemini-4-hydrogen`. The embedding model is `gemini-embedding-2` with 768 output dimensions. Set the IDs through ANSWER_MODEL and EMBEDDING_MODEL. [Google model list](https://aistudio.google.com/docs/models) · [Embedding dimensions](https://aistudio.google.com/docs/embeddings#controlling-embedding-size)
+The configured answer model is `gemini-3.5-flash-lite`. The embedding model is `gemini-embedding-2` with 768 output dimensions. Set the IDs through ANSWER_MODEL and EMBEDDING_MODEL. [Google model list](https://aistudio.google.com/docs/models) · [Embedding dimensions](https://aistudio.google.com/docs/embeddings#controlling-embedding-size)
 
 ## PostgreSQL schema
 
