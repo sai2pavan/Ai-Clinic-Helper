@@ -46,6 +46,8 @@ After a Bad rating, enter the correct answer to save or update a lesson linked t
 
 After emergency screening, a matching active branch lesson (cosine distance at most 0.20) supplies the answer and its lesson ID is recorded on the message.
 
+At `/lessons`, branch admins can see their corrections, turn them on or off, and delete them.
+
 ## Tests and demo setup
 
 Set TEST_DATABASE_URL to a separate PostgreSQL database with pgvector available. Run `python -m pytest -q` in the project virtual environment.

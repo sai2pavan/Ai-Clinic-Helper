@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/">My branch</a>
+<h1>Lessons</h1>
+{% for row in rows %}<section>
+<h2>{{ row.question }}</h2><p>{{ row.correction }}</p>
+<p>{{ "Active" if row.is_active else "Inactive" }}</p>
+<form method="post" action="/lessons/{{ row.id }}/toggle">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<button>{{ "Turn off" if row.is_active else "Turn on" }}</button></form>
+<form method="post" action="/lessons/{{ row.id }}/delete">
+<input type="hidden" name="csrf" value="{{ csrf }}"><button>Delete</button></form>
+</section>{% else %}<p>No lessons yet.</p>{% endfor %}
+{% endblock %}

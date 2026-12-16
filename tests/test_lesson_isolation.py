@@ -43,3 +43,30 @@ def test_lesson_stays_in_its_own_branch(clinics, reviewed, monkeypatch):
     assert row["source_note"] == f"Lesson #{lesson['id']}"
     monkeypatch.setattr(chat, "retrieve", lambda *args: [])
     assert chat.answer_question(dict(branch_id=ids[1], phone="555"), "Which door?")[1] == "pending"
+
+
+def test_toggle_and_delete(clinics, reviewed, monkeypatch):
+    client, _, _, ids = clinics
+    key, _, lesson = reviewed
+    path = f"/lessons/{lesson['id']}"
+    branch = dict(branch_id=ids[0], phone="555")
+    monkeypatch.setattr(chat, "retrieve", lambda *args: [])
+    for action, status in (("toggle", "pending"), ("toggle", "answered"), ("delete", "pending")):
+        assert client.post(f"{path}/{action}", data=dict(csrf=key)).status_code == 200
+        assert chat.answer_question(branch, lesson["question"])[1] == status
+
+
+def test_foreign_admin_cannot_change_reviews(clinics, reviewed):
+    client, db, tokens, ids = clinics
+    key, messages, lesson = reviewed
+    page = client.post("/login", data=dict(username=tokens[1], password=tokens[1], csrf=key))
+    key = csrf(page)
+    assert lesson["correction"] not in client.get("/lessons").text
+    for path, fields in ((f"/answers/{messages[0]}/rating", dict(rating="good")),
+                         (f"/answers/{messages[0]}/lesson", dict(correction="Changed")),
+                         (f"/lessons/{lesson['id']}/toggle", {}),
+                         (f"/lessons/{lesson['id']}/delete", {})):
+        assert client.post(path, data=dict(csrf=key, branch_id=ids[0], **fields)).status_code == 404
+    assert db.execute("SELECT is_active,correction FROM lessons WHERE id=%s", (lesson["id"],)).fetchone() == {
+        "is_active": True, "correction": lesson["correction"]}
+    assert db.execute("SELECT rating FROM messages WHERE id=%s", (messages[0],)).fetchone()["rating"] == "bad"

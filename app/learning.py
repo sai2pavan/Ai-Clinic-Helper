@@ -54,3 +54,36 @@ def save_lesson(request: Request, message_id: int, correction: str = Form(max_le
                        "VALUES (%s,%s,%s,%s,%s,%s::vector)",
                        (branch_id, message_id, message["question"], message["answer"], correction, vector))
     return RedirectResponse("/answers", 303)
+
+
+@router.get("/lessons")
+def lessons(request: Request):
+    user = staff(request, "branch_admin")
+    with connect() as db:
+        rows = db.execute("SELECT id,question,correction,is_active FROM lessons WHERE branch_id=%s ORDER BY id DESC",
+                          (user["branch_id"],)).fetchall()
+    return templates.TemplateResponse(request=request, name="lessons.html",
+        context={"rows": rows, "user": user, "csrf": csrf_token(request)})
+
+
+@router.post("/lessons/{lesson_id}/toggle")
+def toggle_lesson(request: Request, lesson_id: int, csrf: str = Form()):
+    branch_id = staff(request, "branch_admin")["branch_id"]
+    check_csrf(request, csrf)
+    with connect() as db:
+        result = db.execute("UPDATE lessons SET is_active=NOT is_active WHERE branch_id=%s AND id=%s",
+                            (branch_id, lesson_id))
+        if not result.rowcount:
+            raise HTTPException(404, "Lesson not found.")
+    return RedirectResponse("/lessons", 303)
+
+
+@router.post("/lessons/{lesson_id}/delete")
+def delete_lesson(request: Request, lesson_id: int, csrf: str = Form()):
+    branch_id = staff(request, "branch_admin")["branch_id"]
+    check_csrf(request, csrf)
+    with connect() as db:
+        result = db.execute("DELETE FROM lessons WHERE branch_id=%s AND id=%s", (branch_id, lesson_id))
+        if not result.rowcount:
+            raise HTTPException(404, "Lesson not found.")
+    return RedirectResponse("/lessons", 303)
