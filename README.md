@@ -40,7 +40,7 @@ The configured answer model is `gemini-3.5-flash-lite`. The embedding model is `
 | pending_questions | id, branch_id, message_id, reply, emailed_at, created_at, delivery_key, email_id, added_to_knowledge |
 | lessons | id, branch_id, message_id, correction, embedding vector(768), active |
 
-A null branch_id identifies a head-office user or common knowledge (including its chunks). Composite foreign keys keep child records attached to the correct branch. The rating column and lessons table reserve storage for Stage 2.
+A null branch_id identifies a head-office user or common knowledge (including its chunks). Composite foreign keys keep child records attached to the correct branch. Branch admins can review answers at `/answers` and rate each Good or Bad.
 
 ## Tests and demo setup
 

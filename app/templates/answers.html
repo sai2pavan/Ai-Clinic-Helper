@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/">My branch</a>
+<h1>Answers</h1>
+{% for row in rows %}<section>
+<h2>{{ row.question }}</h2><p>{{ row.answer }}</p>
+<p>Rating: {{ row.rating|default("Unrated", true)|capitalize }}</p>
+<form method="post" action="/answers/{{ row.id }}/rating">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<button name="rating" value="good">Good</button>
+<button name="rating" value="bad">Bad</button>
+</form>
+</section>{% else %}<p>No answers yet.</p>{% endfor %}
+{% endblock %}

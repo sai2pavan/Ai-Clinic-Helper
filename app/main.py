@@ -7,6 +7,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.branches import router
 from app.knowledge import router as knowledge_router
 from app.chat import router as chat_router
+from app.learning import router as learning_router
 from app.pending import router as pending_router
 from app.config import ROOT, required
 
@@ -18,6 +19,7 @@ app.include_router(router)
 app.include_router(knowledge_router)
 app.include_router(chat_router)
 app.include_router(pending_router)
+app.include_router(learning_router)
 
 
 @app.get("/health")
