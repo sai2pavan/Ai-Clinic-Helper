@@ -38,9 +38,11 @@ The configured answer model is `gemini-3.5-flash-lite`. The embedding model is `
 | patients | id, branch_id, name, email |
 | messages | id, branch_id, patient_id, question, answer, language, is_urgent, status, rating, created_at |
 | pending_questions | id, branch_id, message_id, reply, emailed_at, created_at, delivery_key, email_id, added_to_knowledge |
-| lessons | id, branch_id, message_id, correction, embedding vector(768), active |
+| lessons | id, branch_id, message_id, question, wrong_answer, correction, embedding vector(768), is_active, created_at |
 
 A null branch_id identifies a head-office user or common knowledge (including its chunks). Composite foreign keys keep child records attached to the correct branch. Branch admins can review answers at `/answers` and rate each Good or Bad.
+
+After a Bad rating, enter the correct answer to save or update a lesson linked to that message.
 
 ## Tests and demo setup
 

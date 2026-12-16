@@ -78,13 +78,32 @@ ALTER TABLE pending_questions
     ADD COLUMN IF NOT EXISTS email_id text,
     ADD COLUMN IF NOT EXISTS added_to_knowledge boolean NOT NULL DEFAULT false;
 
--- Reserved for Stage 2.
+-- Lessons keep the reviewed answer as it appeared when the correction was saved.
 CREATE TABLE IF NOT EXISTS lessons (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     branch_id integer NOT NULL REFERENCES branches,
     message_id integer NOT NULL,
     correction text NOT NULL,
     embedding vector(768) NOT NULL,
-    active boolean NOT NULL DEFAULT true,
+    is_active boolean NOT NULL DEFAULT true,
     FOREIGN KEY (message_id, branch_id) REFERENCES messages(id, branch_id)
 );
+
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema()
+               AND table_name='lessons' AND column_name='active') THEN
+        ALTER TABLE lessons RENAME COLUMN active TO is_active;
+    END IF;
+END $$;
+
+ALTER TABLE lessons
+    ADD COLUMN IF NOT EXISTS question text,
+    ADD COLUMN IF NOT EXISTS wrong_answer text,
+    ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
+
+UPDATE lessons l SET question=m.question, wrong_answer=m.answer
+FROM messages m WHERE (l.message_id,l.branch_id)=(m.id,m.branch_id)
+AND (l.question IS NULL OR l.wrong_answer IS NULL);
+
+ALTER TABLE lessons ALTER COLUMN question SET NOT NULL, ALTER COLUMN wrong_answer SET NOT NULL;

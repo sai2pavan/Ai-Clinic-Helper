@@ -10,5 +10,11 @@
 <button name="rating" value="good">Good</button>
 <button name="rating" value="bad">Bad</button>
 </form>
+{% if row.rating == 'bad' %}
+<form method="post" action="/answers/{{ row.id }}/lesson">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Correct answer<textarea name="correction" required maxlength="5000"></textarea></label>
+<button>Save correction</button></form>
+{% endif %}
 </section>{% else %}<p>No answers yet.</p>{% endfor %}
 {% endblock %}

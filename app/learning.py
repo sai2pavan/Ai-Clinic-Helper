@@ -3,6 +3,7 @@ from typing import Literal
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
+from app.ai import embed
 from app.auth import check_csrf, csrf_token, staff, templates
 from app.db import connect
 
@@ -28,4 +29,28 @@ def rate(request: Request, message_id: int, rating: Literal["good", "bad"] = For
                             (rating, branch_id, message_id))
         if not result.rowcount:
             raise HTTPException(404, "Answer not found.")
+    return RedirectResponse("/answers", 303)
+
+
+@router.post("/answers/{message_id}/lesson")
+def save_lesson(request: Request, message_id: int, correction: str = Form(max_length=5000), csrf: str = Form()):
+    branch_id = staff(request, "branch_admin")["branch_id"]
+    check_csrf(request, csrf)
+    correction = correction.strip()
+    if not correction:
+        raise HTTPException(422, "Enter the correct answer.")
+    with connect() as db:
+        message = db.execute("SELECT question,answer,rating FROM messages WHERE branch_id=%s AND id=%s FOR UPDATE",
+                             (branch_id, message_id)).fetchone()
+        if not message:
+            raise HTTPException(404, "Answer not found.")
+        if message["rating"] != "bad":
+            raise HTTPException(409, "Mark the answer Bad before saving a correction.")
+        changed = db.execute("UPDATE lessons SET correction=%s WHERE branch_id=%s AND message_id=%s",
+                             (correction, branch_id, message_id))
+        if not changed.rowcount:
+            vector = embed(message["question"], query=True)
+            db.execute("INSERT INTO lessons (branch_id,message_id,question,wrong_answer,correction,embedding) "
+                       "VALUES (%s,%s,%s,%s,%s,%s::vector)",
+                       (branch_id, message_id, message["question"], message["answer"], correction, vector))
     return RedirectResponse("/answers", 303)
