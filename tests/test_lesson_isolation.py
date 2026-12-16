@@ -70,3 +70,26 @@ def test_foreign_admin_cannot_change_reviews(clinics, reviewed):
     assert db.execute("SELECT is_active,correction FROM lessons WHERE id=%s", (lesson["id"],)).fetchone() == {
         "is_active": True, "correction": lesson["correction"]}
     assert db.execute("SELECT rating FROM messages WHERE id=%s", (messages[0],)).fetchone()["rating"] == "bad"
+
+
+@pytest.mark.parametrize("source", ["answers", "lessons"])
+def test_preview_preserves_history(clinics, reviewed, monkeypatch, source):
+    client, db, tokens, ids = clinics
+    key, messages, lesson = reviewed
+    item = messages[0] if source == "answers" else lesson["id"]
+    path = f"/{source}/{item}/ask-again"
+    monkeypatch.setattr(chat, "retrieve", lambda *args: [])
+    def counts():
+        return db.execute("SELECT (SELECT count(*) FROM messages WHERE branch_id=%s) AS messages, "
+                          "(SELECT count(*) FROM pending_questions WHERE branch_id=%s) AS pending",
+                          (ids[0], ids[0])).fetchone()
+    before = counts()
+    for expected in (lesson["correction"], chat.FALLBACK):
+        page = client.post(path, data=dict(csrf=key))
+        assert page.status_code == 200
+        assert "North" in page.text and expected in page.text
+        assert counts() == before
+        db.execute("UPDATE lessons SET is_active=false WHERE id=%s", (lesson["id"],))
+    assert db.execute("SELECT answer FROM messages WHERE id=%s", (messages[0],)).fetchone()["answer"] == "North"
+    page = client.post("/login", data=dict(username=tokens[1], password=tokens[1], csrf=key))
+    assert client.post(path, data=dict(csrf=csrf(page))).status_code == 404

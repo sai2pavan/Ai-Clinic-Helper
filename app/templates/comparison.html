@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/answers">Answers</a> <a href="/lessons">Lessons</a>
+<h1>{{ row.question }}</h1>
+<div class="answer-comparison">
+<section><h2>Old answer</h2><p>{{ row.old_answer }}</p></section>
+<section><h2>New answer</h2><p>{{ answer }}</p></section>
+</div>
+{% endblock %}

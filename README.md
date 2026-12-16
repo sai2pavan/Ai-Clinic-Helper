@@ -48,6 +48,8 @@ After emergency screening, a matching active branch lesson (cosine distance at m
 
 At `/lessons`, branch admins can see their corrections, turn them on or off, and delete them.
 
+On an answer or lesson, **Ask this question again** compares the original answer with a fresh preview side by side. Previews preserve the original and create no message, Pending question, or email.
+
 ## Tests and demo setup
 
 Set TEST_DATABASE_URL to a separate PostgreSQL database with pgvector available. Run `python -m pytest -q` in the project virtual environment.

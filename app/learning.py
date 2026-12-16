@@ -5,6 +5,7 @@ from fastapi.responses import RedirectResponse
 
 from app.ai import embed
 from app.auth import check_csrf, csrf_token, staff, templates
+from app.chat import answer_question
 from app.db import connect
 
 router = APIRouter()
@@ -87,3 +88,29 @@ def delete_lesson(request: Request, lesson_id: int, csrf: str = Form()):
         if not result.rowcount:
             raise HTTPException(404, "Lesson not found.")
     return RedirectResponse("/lessons", 303)
+
+
+def compare(request, csrf, query, item_id):
+    user = staff(request, "branch_admin")
+    check_csrf(request, csrf)
+    with connect() as db:
+        row = db.execute(query, (user["branch_id"], item_id)).fetchone()
+    if not row:
+        raise HTTPException(404, "Question not found.")
+    answer, _, _ = answer_question(row, row["question"])
+    return templates.TemplateResponse(request=request, name="comparison.html",
+        context={"row": row, "answer": answer, "user": user, "csrf": csrf_token(request)})
+
+
+@router.post("/answers/{message_id}/ask-again")
+def ask_message_again(request: Request, message_id: int, csrf: str = Form()):
+    return compare(request, csrf,
+                   "SELECT m.question,m.answer AS old_answer,b.branch_id,b.phone FROM messages m "
+                   "JOIN branches b USING (branch_id) WHERE m.branch_id=%s AND m.id=%s", message_id)
+
+
+@router.post("/lessons/{lesson_id}/ask-again")
+def ask_lesson_again(request: Request, lesson_id: int, csrf: str = Form()):
+    return compare(request, csrf,
+                   "SELECT l.question,l.wrong_answer AS old_answer,b.branch_id,b.phone FROM lessons l "
+                   "JOIN branches b USING (branch_id) WHERE l.branch_id=%s AND l.id=%s", lesson_id)

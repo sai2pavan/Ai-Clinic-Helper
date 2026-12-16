@@ -10,5 +10,7 @@
 <button>{{ "Turn off" if row.is_active else "Turn on" }}</button></form>
 <form method="post" action="/lessons/{{ row.id }}/delete">
 <input type="hidden" name="csrf" value="{{ csrf }}"><button>Delete</button></form>
+<form method="post" action="/lessons/{{ row.id }}/ask-again">
+<input type="hidden" name="csrf" value="{{ csrf }}"><button>Ask this question again</button></form>
 </section>{% else %}<p>No lessons yet.</p>{% endfor %}
 {% endblock %}
