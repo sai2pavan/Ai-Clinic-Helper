@@ -22,8 +22,10 @@ def get_branch(token):
 
 
 def find_active_lesson(branch_id, vector):
-    # Stage 2 will search active lessons owned by this branch.
-    return None
+    with connect() as db:
+        return db.execute("SELECT id,correction FROM lessons WHERE branch_id=%s AND is_active "
+                          "AND embedding <=> %s::vector <= %s ORDER BY embedding <=> %s::vector, id DESC LIMIT 1",
+                          (branch_id, vector, 0.20, vector)).fetchone()
 
 
 def retrieve(branch_id, vector):
@@ -55,18 +57,18 @@ def grounded_answer(question, chunks):
 def answer_question(branch, question):
     urgent = emergency_answer(question, branch["phone"])
     if urgent:
-        return urgent, "urgent"
+        return urgent, "urgent", None
     vector = embed(question, query=True)
     lesson = find_active_lesson(branch["branch_id"], vector)
     if lesson:
-        return lesson, "answered"
+        return lesson["correction"], "answered", f"Lesson #{lesson['id']}"
     for scope in (branch["branch_id"], None):
         chunks = retrieve(scope, vector)
         if chunks:
             answer = grounded_answer(question, chunks)
             if answer:
-                return answer, "answered"
-    return FALLBACK, "pending"
+                return answer, "answered", None
+    return FALLBACK, "pending", None
 
 
 def patient_id(request, branch):
@@ -109,11 +111,11 @@ def ask(request: Request, token: str, csrf: str = Form(), question: str = Form(m
     question = question.strip()
     if not question:
         raise HTTPException(422, "Enter a question.")
-    answer, status = answer_question(branch, question)
+    answer, status, source_note = answer_question(branch, question)
     with connect() as db:
-        row = db.execute("INSERT INTO messages (branch_id,patient_id,question,answer,language,is_urgent,status) "
-                         "VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id",
-                         (branch["branch_id"], patient, question, answer, language(question), status == "urgent", status)).fetchone()
+        row = db.execute("INSERT INTO messages (branch_id,patient_id,question,answer,language,is_urgent,status,source_note) "
+                         "VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+                         (branch["branch_id"], patient, question, answer, language(question), status == "urgent", status, source_note)).fetchone()
         if status == "pending":
             db.execute("INSERT INTO pending_questions (branch_id,message_id) VALUES (%s,%s)", (branch["branch_id"], row["id"]))
     return RedirectResponse(f"/chat/{token}", 303)

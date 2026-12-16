@@ -36,7 +36,7 @@ The configured answer model is `gemini-3.5-flash-lite`. The embedding model is `
 | knowledge | id, branch_id, scope, title, body |
 | knowledge_chunks | id, knowledge_id, branch_id, scope, content, embedding vector(768) |
 | patients | id, branch_id, name, email |
-| messages | id, branch_id, patient_id, question, answer, language, is_urgent, status, rating, created_at |
+| messages | id, branch_id, patient_id, question, answer, language, is_urgent, status, rating, created_at, source_note |
 | pending_questions | id, branch_id, message_id, reply, emailed_at, created_at, delivery_key, email_id, added_to_knowledge |
 | lessons | id, branch_id, message_id, question, wrong_answer, correction, embedding vector(768), is_active, created_at |
 
@@ -44,9 +44,11 @@ A null branch_id identifies a head-office user or common knowledge (including it
 
 After a Bad rating, enter the correct answer to save or update a lesson linked to that message.
 
+After emergency screening, a matching active branch lesson (cosine distance at most 0.20) supplies the answer and its lesson ID is recorded on the message.
+
 ## Tests and demo setup
 
-Set TEST_DATABASE_URL to a separate PostgreSQL database with pgvector available. Run `python -m pytest -q` in the project virtual environment. Lesson isolation is a Stage 2 placeholder.
+Set TEST_DATABASE_URL to a separate PostgreSQL database with pgvector available. Run `python -m pytest -q` in the project virtual environment.
 
 Set HEAD_OFFICE_PASSWORD, HYDERABAD_PASSWORD and CHENNAI_PASSWORD locally, then run `python -m scripts.seed_demo`. Staff usernames are `head-office`, `demo-hyderabad` and `demo-chennai`. Re-running preserves existing logins and demo entries. Open the staff dashboard to get each branch's chat link.
 

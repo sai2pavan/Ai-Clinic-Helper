@@ -62,6 +62,8 @@ CREATE TABLE IF NOT EXISTS messages (
     UNIQUE (id, branch_id)
 );
 
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS source_note text;
+
 CREATE TABLE IF NOT EXISTS pending_questions (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     branch_id integer NOT NULL REFERENCES branches,
