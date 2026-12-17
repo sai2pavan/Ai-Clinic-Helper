@@ -41,10 +41,28 @@ def weekly_branch_stats(weeks=8):
         """, (weeks,)).fetchall()
 
 
+def top_pending_questions():
+    with connect() as db:
+        return db.execute("""
+            WITH questions AS (
+                SELECT regexp_replace(m.question, '^[[:space:]]+|[[:space:]]+$', '', 'g') AS question,
+                       p.id, p.created_at, b.name
+                FROM pending_questions p
+                JOIN messages m ON (m.id,m.branch_id)=(p.message_id,p.branch_id)
+                JOIN branches b ON b.branch_id=p.branch_id
+            )
+            SELECT (array_agg(question ORDER BY created_at DESC, id DESC))[1] AS question,
+                   count(*) AS occurrences, array_agg(DISTINCT name ORDER BY name) AS branches
+            FROM questions GROUP BY lower(question)
+            ORDER BY count(*) DESC, max(created_at) DESC, lower(question) LIMIT 5
+        """).fetchall()
+
+
 @router.get("/head-office/reports")
 def reports_page(request: Request, weeks: int = Query(8, ge=1, le=52)):
     user = staff(request, "head_office")
     rows = weekly_branch_stats(weeks)
     return templates.TemplateResponse(request=request, name="reports.html",
         context={"user": user, "csrf": csrf_token(request), "weeks": weeks, "rows": rows,
+                 "top_questions": top_pending_questions(),
                  "has_activity": any(row["questions"] or row["pending"] for row in rows)})

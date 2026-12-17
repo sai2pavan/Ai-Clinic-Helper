@@ -52,11 +52,15 @@ At `/lessons`, branch admins can see their corrections, turn them on or off, and
 
 On an answer or lesson, **Ask this question again** compares the original answer with a fresh preview side by side. Previews preserve the original and create no message, Pending question, or email.
 
+Head office can open `/head-office/reports` for weekly branch counts in IST and the five most frequent Pending questions across all time.
+
 ## Tests and demo setup
 
 Set TEST_DATABASE_URL to a separate PostgreSQL database with pgvector available. Run `python -m pytest -q` in the project virtual environment.
 
 Set HEAD_OFFICE_PASSWORD, HYDERABAD_PASSWORD and CHENNAI_PASSWORD locally, then run `python -m scripts.seed_demo`. Staff usernames are `head-office`, `demo-hyderabad` and `demo-chennai`. Re-running preserves existing logins and demo entries. Open the staff dashboard to get each branch's chat link.
+
+For the reporting video, run `python -m scripts.seed_demo --reports` against your demo database. This adds sample activity across two weeks once per demo branch and preserves existing records.
 
 ## Render deployment
 

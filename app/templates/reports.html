@@ -18,4 +18,13 @@
 </tr>{% endfor %}</tbody></table></div>
 {% else %}<p>No branches yet. Weekly activity will appear here once a branch is added.</p>{% endif %}
 </section>
+<section><h2>Top 5 unanswered questions</h2>
+{% if top_questions %}<div class="report-table"><table>
+<caption>All time · All branches</caption>
+<thead><tr><th>Question</th><th>Times asked</th><th>Branches</th></tr></thead>
+<tbody>{% for row in top_questions %}<tr>
+<td>{{ row.question }}</td><td>{{ row.occurrences }}</td><td>{{ row.branches|join(', ') }}</td>
+</tr>{% endfor %}</tbody></table></div>
+{% else %}<p>No questions have been sent to Pending yet.</p>{% endif %}
+</section>
 {% endblock %}

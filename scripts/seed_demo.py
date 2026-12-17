@@ -1,3 +1,5 @@
+import argparse
+from datetime import timedelta
 from secrets import token_urlsafe
 
 from app.auth import passwords
@@ -14,7 +16,34 @@ def add_once(db, branch_id, title, body):
         save_knowledge(branch_id, title, body, connection=db)
 
 
-def main():
+def add_report_examples(db, branch_id):
+    # main holds the seed lock and commits the patient and examples together.
+    email = "reports-demo@example.invalid"
+    name = "Branch report demo"
+    if db.execute("SELECT id FROM patients WHERE branch_id=%s AND name=%s AND email=%s",
+                  (branch_id, name, email)).fetchone():
+        return
+    patient = db.execute("INSERT INTO patients(branch_id,name,email) VALUES (%s,%s,%s) RETURNING id",
+                         (branch_id, name, email)).fetchone()["id"]
+    monday = db.execute("SELECT date_trunc('week', now() AT TIME ZONE 'Asia/Kolkata') "
+                        "AT TIME ZONE 'Asia/Kolkata' AS start").fetchone()["start"]
+    examples = [
+        ("Where is reception?", "Inside the main entrance.", "good", 7),
+        ("Is there a bicycle stand?", "At the front gate.", "bad", 0),
+        ("Where can I park a bicycle?", "Thank you! The clinic will reply to you soon by email.", None, 0),
+    ]
+    for question, answer, rating, days_ago in examples:
+        created = monday - timedelta(days=days_ago)
+        status = "answered" if rating else "pending"
+        message = db.execute("INSERT INTO messages(branch_id,patient_id,question,answer,language,is_urgent,"
+                             "status,rating,created_at) VALUES (%s,%s,%s,%s,'en',false,%s,%s,%s) RETURNING id",
+                             (branch_id, patient, question, answer, status, rating, created)).fetchone()
+        if status == "pending":
+            db.execute("INSERT INTO pending_questions(branch_id,message_id,created_at) VALUES (%s,%s,%s)",
+                       (branch_id, message["id"], created))
+
+
+def main(*, reports=False):
     create_head_office()
     clinics = [
         ("Hyderabad", "040-5550-0101", "9 AM to 5 PM", 500, "HYDERABAD_PASSWORD"),
@@ -36,6 +65,8 @@ def main():
                                        (city,phone,token_urlsafe(32))).fetchone()["branch_id"]
                 db.execute("INSERT INTO users(branch_id,username,role,password_hash) VALUES (%s,%s,'branch_admin',%s)",
                            (branch_id,username,passwords.hash(required(setting))))
+            if reports:
+                add_report_examples(db, branch_id)
             add_once(db, branch_id, "Clinic hours and consultation fee",
                      f"The {city} clinic opens daily from {hours}. A general consultation costs INR {price}.")
         add_once(db, None, "Insurance documents", "Please bring your insurance card and a photo ID for insurance verification.")
@@ -43,4 +74,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reports", action="store_true", help="Add sample branch reporting activity")
+    main(reports=parser.parse_args().reports)
