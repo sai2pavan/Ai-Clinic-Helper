@@ -1,7 +1,7 @@
 body { margin: 0; color: #163c40; background: #f6f8f6; font: 1rem/1.5 "Segoe UI", sans-serif; }
 header, main { max-width: 56rem; margin: auto; padding: 1.5rem; }
 header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #bdd0c9; }
-section { background: white; padding: 1rem; margin-bottom: 1rem; }
+section { background: white; padding: clamp(1rem, 3vw, 1.75rem); margin-bottom: 1rem; border: 1px solid #dbe5df; border-radius: .75rem; }
 label { display: grid; max-width: 28rem; gap: .25rem; margin: .75rem 0; }
 input, button { font: inherit; border: 1px solid #7f9b93; border-radius: .3rem; padding: .5rem .75rem; }
 button { background: #125957; color: white; cursor: pointer; }
@@ -14,3 +14,29 @@ a { color: #125957; }
 .report-table table { width: 100%; border-collapse: collapse; }
 .report-table caption { text-align: left; padding: 1rem 0 .5rem; }
 .report-table th, .report-table td { text-align: left; padding: .5rem; border-bottom: 1px solid #bdd0c9; }
+
+* { box-sizing: border-box; }
+body { min-height: 100vh; border-top: .35rem solid #125957; }
+header strong { font-size: 1.25rem; letter-spacing: -.035em; }
+h1, h2 { line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.045em; }
+h2 { margin-top: 0; font-size: 1.35rem; }
+main { overflow-wrap: anywhere; padding-bottom: 4rem; }
+textarea, select { font: inherit; color: inherit; padding: .65rem; border: 1px solid #7f9b93; border-radius: .3rem; }
+textarea { min-height: 6rem; resize: vertical; }
+input, textarea, select { max-width: 100%; min-width: 0; }
+button { min-height: 2.75rem; font-weight: 600; }
+button:hover { background: #0b4545; }
+:focus-visible { outline: 3px solid #2678a1; outline-offset: 3px; }
+.dashboard-links { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0 1.5rem; }
+.dashboard-links a { display: inline-block; padding: .6rem 1rem; border-radius: .4rem; background: #e0efea; font-weight: 600; }
+.report-table th { background: #eaf3ef; }
+.report-table tbody tr:nth-child(even) { background: #f7faf8; }
+.report-table td { font-variant-numeric: tabular-nums; }
+[role="alert"] { color: #882c25; font-weight: 600; }
+@media (max-width: 36rem) {
+    header, main { padding: 1rem; }
+    .report-table table { min-width: 32rem; }
+    .answer-comparison { gap: .5rem; }
+    .answer-comparison section { padding: .65rem; }
+}

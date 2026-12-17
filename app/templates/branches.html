@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
+<h1>{% if user.role == 'head_office' %}Clinic branches{% else %}My branch{% endif %}</h1>
+<nav class="dashboard-links" aria-label="Staff pages">
 {% if user.role == 'head_office' %}<a href="/head-office/reports">Branch reports</a>{% endif %}
 <a href="/knowledge">Manage knowledge</a>
 {% if user.role == 'branch_admin' %}<a href="/answers">Answers</a> <a href="/lessons">Lessons</a> <a href="/pending">Pending questions</a>{% endif %}
-<h1>{% if user.role == 'head_office' %}Clinic branches{% else %}My branch{% endif %}</h1>
+</nav>
 {% for branch in branches %}<section><h2>{{ branch.name }}</h2><p>{{ branch.phone }}</p>
 <a href="/chat/{{ branch.chat_token }}">Patient chat link</a></section>
 {% else %}<p>No branches yet.</p>{% endfor %}
