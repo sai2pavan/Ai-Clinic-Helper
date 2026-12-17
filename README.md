@@ -27,6 +27,8 @@ Set HEAD_OFFICE_PASSWORD in .env and run `.\.venv\Scripts\python -m scripts.crea
 
 The configured answer model is `gemini-3.5-flash-lite`. The embedding model is `gemini-embedding-2` with 768 output dimensions. Set the IDs through ANSWER_MODEL and EMBEDDING_MODEL. [Google model list](https://aistudio.google.com/docs/models) · [Embedding dimensions](https://aistudio.google.com/docs/embeddings#controlling-embedding-size)
 
+Each answer model gets a 20-second deadline. If the primary fails, the app tries `BACKUP_ANSWER_MODEL` (default `gemini-3.8-flash`) with the same clinic facts. If both fail, or question embedding is unavailable, the patient sees the usual Pending message and the branch receives the saved question.
+
 ## PostgreSQL schema
 
 | Table | Columns |

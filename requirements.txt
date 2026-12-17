@@ -7,6 +7,7 @@ argon2-cffi
 psycopg[binary]>=3.2,<4
 python-dotenv
 httpx
+anyio
 pypdf
 openpyxl
 pytest

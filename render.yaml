@@ -15,6 +15,8 @@ services:
         sync: false
       - key: ANSWER_MODEL
         value: gemini-3.5-flash-lite
+      - key: BACKUP_ANSWER_MODEL
+        value: gemini-3.8-flash
       - key: EMBEDDING_MODEL
         value: gemini-embedding-2
       - key: RESEND_API_KEY
