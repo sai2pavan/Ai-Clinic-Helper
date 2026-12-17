@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Branch reports · Apollo Clinics{% endblock %}
+{% block content %}
+<a href="/">Dashboard</a>
+<h1>Branch reports</h1>
+<section><h2>Weekly activity</h2>
+<form method="get" action="/head-office/reports">
+<label>Number of weeks<input type="number" min="1" max="52" name="weeks" value="{{ weeks }}" required></label>
+<button>Show weeks</button></form>
+{% if rows %}
+{% if not has_activity %}<p>No questions or Pending entries in these weeks.</p>{% endif %}
+<div class="report-table"><table>
+<caption>Calendar weeks in IST</caption>
+<thead><tr><th>Branch</th><th>Week</th><th>Questions</th><th>Good</th><th>Bad</th><th>Pending</th></tr></thead>
+<tbody>{% for row in rows %}<tr>
+<td>{{ row.name }}</td><td>{{ row.week_start.strftime('%a %d %b') }} to {{ row.week_end.strftime('%a %d %b') }}</td>
+<td>{{ row.questions }}</td><td>{{ row.good }}</td><td>{{ row.bad }}</td><td>{{ row.pending }}</td>
+</tr>{% endfor %}</tbody></table></div>
+{% else %}<p>No branches yet. Weekly activity will appear here once a branch is added.</p>{% endif %}
+</section>
+{% endblock %}

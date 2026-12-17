@@ -1,4 +1,9 @@
+from fastapi import APIRouter, Query, Request
+
+from app.auth import csrf_token, staff, templates
 from app.db import connect
+
+router = APIRouter()
 
 
 def weekly_branch_stats(weeks=8):
@@ -34,3 +39,12 @@ def weekly_branch_stats(weeks=8):
             LEFT JOIN pending p USING (branch_id, week_start)
             ORDER BY c.week_start DESC, b.name, b.branch_id
         """, (weeks,)).fetchall()
+
+
+@router.get("/head-office/reports")
+def reports_page(request: Request, weeks: int = Query(8, ge=1, le=52)):
+    user = staff(request, "head_office")
+    rows = weekly_branch_stats(weeks)
+    return templates.TemplateResponse(request=request, name="reports.html",
+        context={"user": user, "csrf": csrf_token(request), "weeks": weeks, "rows": rows,
+                 "has_activity": any(row["questions"] or row["pending"] for row in rows)})
